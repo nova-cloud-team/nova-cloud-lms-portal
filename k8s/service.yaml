@@ -4,10 +4,11 @@ metadata:
   name: lms-portal-service
   namespace: nova-cloud
 spec:
-  type: ClusterIP
+  type: NodePort
   selector:
     app: lms-portal
   ports:
     - protocol: TCP
       port: 80
       targetPort: 5000
+      nodePort: 30080
