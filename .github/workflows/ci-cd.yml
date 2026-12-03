@@ -7,12 +7,25 @@ on:
     branches: [ main, master, feature/k3s-deployment ]
 
 jobs:
-  build-and-test:
+  build-and-scan:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install -r requirements.txt && python -m py_compile app.py
-      - run: docker build -t nova-cloud/lms-portal:latest .
+
+      - name: Syntax Check
+        run: pip install -r requirements.txt && python -m py_compile app.py
+
+      - name: Build Versioned Docker Image (No latest tag)
+        run: docker build -t nova-cloud/lms-portal:v1.0.${{ github.run_number }} .
+
+      - name: Run Trivy Vulnerability Scanner
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: nova-cloud/lms-portal:v1.0.${{ github.run_number }}
+          format: table
+          exit-code: "0"
+          severity: CRITICAL,HIGH
